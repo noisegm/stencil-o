@@ -47,9 +47,9 @@ If two projects are involved, [open a suite issue](https://github.com/noisegm/st
 [See the comparison notes and open test cases](PARITY.md).
 
 - **Blood Issues** keeps atomic apply as the default. Use `--merge` for ovnfs conflict behavior. Native Windows drive support remains open.
-- **ompulse** can preview video frames and audio waveforms. [Compare RPC replies](PARITY.md#compare-omp-rpc-replies) or help with playable clips and transcripts.
+- **ompulse** can preview video frames and audio waveforms. [Compare RPC replies](PARITY.md#compare-omp-rpc-replies) or help test playable clips and local transcription commands.
 - **Ternfusion** supports editable recording exchange with an optional layer archive. Window plugins and the surface renderer still differ.
-- **Blood MicroVM** can recover from a failed restore in a two-member Mac test. Mac moves cold-boot. We still need a Linux checkout mount test and a two-host migration test with an in-memory counter.
+- **Blood MicroVM** preserved a RAM-only file, the guest boot ID and a disk write through rollback and migration between two local Mac cluster members. Physical two-host migration still needs testing.
 
 Each port includes its own license and acknowledgements. Review those terms before redistributing the source or binaries.
 
