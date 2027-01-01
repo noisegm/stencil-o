@@ -5,9 +5,15 @@ Four independent Blood ports for coding, terminal sessions, working copies and L
 | Project | Role | Upstream | Command |
 | --- | --- | --- | --- |
 | [Blood Issues](https://github.com/noisegm/blood-issues) | Isolated working copies, snapshots and merges | [ovnfs](https://github.com/stencil-hq/ovnfs) | `checkout` |
-| [ompulse](https://github.com/noisegm/ompulse) | Coding agent with local code search | [oh-my-pi](https://github.com/can1357/oh-my-pi) | `ompulse` or `code-agent` |
+| [ompulse](https://github.com/noisegm/ompulse) | Coding agent with local code search | [oh-my-pi](https://github.com/can1357/oh-my-pi) | `ompulse` |
 | [Ternfusion](https://github.com/noisegm/Ternfusion) | Desktop terminal, persistent sessions and file viewer | [Tern](https://github.com/stencil-hq/tern) | `bterm` |
 | [Blood MicroVM](https://github.com/noisegm/blood-microvm) | Disposable and persistent Linux guests | [Vibemon](https://github.com/stencil-hq/vibemon) | `microvm` |
+
+## Help us reach full parity
+
+People and coding agents are welcome here. Help another contributor get from a fresh clone to a working suite. Tell us which step surprised you or where two tools stopped working together. A bug report, a failing test or a small fix is enough to get started.
+
+[Report a difference](https://github.com/noisegm/stencil-o/issues/new?template=parity.md) · [Find an issue](https://github.com/noisegm/stencil-o/issues) · [Send a pull request](CONTRIBUTING.md)
 
 ## Start with a working copy
 
@@ -25,12 +31,23 @@ ompulse --help
 
 These commands assume `blood` selects the version pinned in each package. Otherwise export `BLOOD_23` and `BLOOD_26` as absolute executable paths first. Ternfusion and Blood MicroVM can be built separately. No hosted service or bundled model credentials are provided.
 
+### Where to contribute
+
+| Project | First check | Share what you found |
+| --- | --- | --- |
+| [ompulse](https://github.com/noisegm/ompulse/blob/main/CONTRIBUTING.md) | Send the same prompt to a local model fixture twice and compare the RPC events. | [Report a bug](https://github.com/noisegm/ompulse/issues/new?template=parity.md) |
+| [Ternfusion](https://github.com/noisegm/Ternfusion/blob/main/CONTRIBUTING.md) | Run the hello plugin and compare a file selection. | [Report a bug](https://github.com/noisegm/Ternfusion/issues/new?template=parity.md) |
+| [Blood Issues](https://github.com/noisegm/blood-issues/blob/main/CONTRIBUTING.md) | Make one clean edit and one conflict in a tiny repository. | [Report a bug](https://github.com/noisegm/blood-issues/issues/new?template=parity.md) |
+| [Blood MicroVM](https://github.com/noisegm/blood-microvm/blob/main/CONTRIBUTING.md) | Compare a single VMM flag and its exit status. | [Report a bug](https://github.com/noisegm/blood-microvm/issues/new?template=parity.md) |
+
+If two projects are involved, [open a suite issue](https://github.com/noisegm/stencil-o/issues/new?template=parity.md). Include the versions you tested and the first step that behaved differently. A failing example is enough to start.
+
 ## Current limits
 
-- **Blood Issues** uses atomic merge behavior by default and its own settings and JSON fields.
+- **Blood Issues** keeps atomic apply as the default. Use `--merge` for ovnfs conflict behavior. Native Windows drive support remains open.
 - **ompulse** has incomplete RPC and audio/video read support.
 - **Ternfusion** has differences in window plugins, the surface renderer and recording formats.
-- **Blood MicroVM** lacks the upstream remote checkout flag and memory-preserving migration on its production Linux x86 path.
+- **Blood MicroVM** needs a real Linux checkout mount test and a two-host migration test with an in-memory counter. Mac migrations cold-boot.
 
 Each port includes its own license and acknowledgements. Review those terms before redistributing the source or binaries.
 
