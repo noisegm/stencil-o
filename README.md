@@ -17,7 +17,7 @@ People and coding agents are welcome here. Help another contributor get from a f
 
 ## Start with a working copy
 
-Build Blood Issues first. Build ompulse beside it to give the agent the `checkout` command. Install [Blood](https://github.com/anomalyco/blood/releases) 0.0.23 and 0.0.26 and follow the compiler-specific instructions in each repository.
+Build Blood Issues first. Build ompulse beside it to give the agent the `checkout` command. Install [Blood](https://github.com/anomalyco/blood/releases) 0.0.30 for all four projects. Ternfusion also uses the 0.0.23 source tree as the base for its terminal patches.
 
 ```sh
 git clone https://github.com/noisegm/blood-issues.git
@@ -29,7 +29,7 @@ checkout --help
 ompulse --help
 ```
 
-These commands assume `blood` selects the version pinned in each package. Otherwise export `BLOOD_23` and `BLOOD_26` as absolute executable paths first. Ternfusion and Blood MicroVM can be built separately. No hosted service or bundled model credentials are provided.
+These commands assume `blood` selects the version pinned in each package. To select the compiler explicitly, export `BLOOD_30` with the absolute path to the 0.0.30 executable. Ternfusion and Blood MicroVM can be built separately. No hosted service or bundled model credentials are provided.
 
 ### Where to contribute
 
