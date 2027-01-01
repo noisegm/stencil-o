@@ -44,6 +44,8 @@ If two projects are involved, [open a suite issue](https://github.com/noisegm/st
 
 ## Current limits
 
+[See the comparison notes and open test cases](PARITY.md).
+
 - **Blood Issues** keeps atomic apply as the default. Use `--merge` for ovnfs conflict behavior. Native Windows drive support remains open.
 - **ompulse** has incomplete RPC and audio/video read support.
 - **Ternfusion** has differences in window plugins, the surface renderer and recording formats.
