@@ -19,9 +19,9 @@ Install OMP 19.9.1 and build ompulse. Put the executables on your PATH or set `O
 python3 compare-rpc.py
 ```
 
-The script gives each program a fresh home and a dummy key. It sends no prompts. It compares complete response objects and exits with status 1 if any differ. The two tools use the same model name. OMP uses its provider catalog and ompulse uses a custom loopback endpoint, so their context windows and compaction settings can differ.
+The script gives each program a fresh home and a dummy key. It sends no prompts. It compares complete response objects and exits with status 1 if any differ. OMP uses its GPT-4o catalog entry. The loopback endpoint has no catalog, so the fixture sets a 128,000-token window in the temporary ompulse profile. Both programs compute their own compaction settings and usage.
 
-The first ten replies matched for an empty conversation, idle dictation and retry controls, invalid UTF-16 offsets and prediction feedback. This does not exercise a live retry or recording. On the eleventh request, OMP included the system prompt and built-in tools in its initial context usage. ompulse reported zero tokens. Please include the category counts when reporting a difference.
+The first ten replies matched for an empty conversation, idle dictation and retry controls, invalid UTF-16 offsets and prediction feedback. This does not exercise a live retry or recording. On the eleventh request both programs reported a 108,800-token threshold and a 19,200-token buffer. Their startup usage still differed. OMP uses its tokenizer and its own prompt and tool definitions. Before the first request, ompulse estimates four bytes per token for the content it actually loads. Please include the category counts and model configuration when reporting a difference.
 
 ## Compare checkout with ovnfs
 

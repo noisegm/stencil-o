@@ -34,7 +34,7 @@ async def receive(process, kind, request_id=None):
     raise RuntimeError(f"RPC exited before {kind} for {request_id}")
 
 
-async def replies(command):
+async def replies(command, *, port_config=None):
     with tempfile.TemporaryDirectory() as home:
         env = {
             "HOME": home, "TMPDIR": home, "PATH": os.environ["PATH"],
@@ -43,6 +43,13 @@ async def replies(command):
             # OMP requires a model to start. No prompts or inference requests are sent.
             "OPENAI_API_KEY": "local-fixture", "OPENAI_BASE_URL": "http://127.0.0.1:1/v1",
         }
+        if port_config is not None:
+            # The loopback endpoint has no model catalog. Supply the same
+            # capacity as OMP's GPT-4o entry and let each compute its own usage.
+            config = Path(home) / "agent-config"
+            config.mkdir()
+            (config / "config.json").write_text(json.dumps(port_config), encoding="utf-8")
+            env["AGENT_CONFIG"] = str(config)
         process = await asyncio.create_subprocess_exec(
             *command, cwd=home, env=env, stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE, limit=4 * 1024 * 1024,
@@ -70,8 +77,10 @@ async def main():
     upstream = executable("OMP_BIN", "omp")
     port = executable("OMPULSE_BIN", "ompulse")
     expected = await replies([upstream, "--mode", "rpc", "--model", "openai/gpt-4o"])
-    actual = await replies([port, "chat", "--mode", "rpc", "--model", "gpt-4o",
-                            "--url", "http://127.0.0.1:1", "."])
+    actual = await replies(
+        [port, "chat", "--mode", "rpc", "--model", "gpt-4o", "--url", "http://127.0.0.1:1", "."],
+        port_config={"models": {"gpt-4o": {"model": "gpt-4o", "context": 128000}}},
+    )
     differences = 0
     for (kind, fields), left, right in zip(REQUESTS, expected, actual):
         if left == right:
