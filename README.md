@@ -46,10 +46,10 @@ If two projects are involved, [open a suite issue](https://github.com/noisegm/st
 
 [See the comparison notes and open test cases](PARITY.md).
 
-- **Blood Issues** keeps atomic apply as the default. Use `--merge` for ovnfs conflict behavior. Native Windows drive support remains open.
+- **Blood Issues** keeps atomic apply as the default. Use `--merge` for ovnfs conflict behavior. On Linux, an edit made within a few milliseconds of a review is now noticed, and `serve install` works with a systemd manager that has another home. Native Windows drive support remains open.
 - **ompulse** can preview video frames and audio waveforms. [Compare RPC replies](PARITY.md#compare-omp-rpc-replies) or help test playable clips and local transcription commands.
-- **Ternfusion** supports editable recording exchange with an optional layer archive. Window plugins and the surface renderer still differ.
-- **Blood MicroVM** preserved a RAM-only file, the guest boot ID and a disk write through rollback and migration between two local Mac cluster members. Physical two-host migration still needs testing.
+- **Ternfusion** supports editable recording exchange with an optional layer archive. Window plugins and the surface renderer still differ. None of 21 compared screens matches Tern pixel for pixel; the chat and the autocomplete list differ most.
+- **Blood MicroVM** preserved a RAM-only file, the guest boot ID and a disk write through rollback and migration between two local Mac cluster members. Saving a machine keeps output that nobody has read yet and commands that were only just started. A cluster member needs a disk that syncs quickly: an external hard drive that took seconds to sync could not keep a leader. Physical two-host migration and Linux hosts with KVM still need testing.
 
 Each port includes its own license and acknowledgements. Review those terms before redistributing the source or binaries.
 
