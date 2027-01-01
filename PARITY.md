@@ -6,10 +6,22 @@ A matching option name is a starting point. To show a match, run the same input 
 
 | Port | Reference | Evidence so far | What to try next |
 | --- | --- | --- | --- |
-| [ompulse](https://github.com/noisegm/ompulse/blob/main/CONTRIBUTING.md) | [oh-my-pi 19.9.1](https://github.com/can1357/oh-my-pi/tree/v19.9.1) | All 79 RPC command names appear in the dispatcher. This checks names only. | Compare prompt results after a cancelled retry. Compare prediction feedback and voice events with a local test provider. |
-| [Ternfusion](https://github.com/noisegm/Ternfusion/blob/main/CONTRIBUTING.md) | [Tern 1.0.7](https://github.com/stencil-hq/tern/tree/v1.0.7) | The hello window fixture loaded in the Luau host. All 60 frames of one flat recording kept their pixels, dimensions and timestamps through ZIP conversion. Tern rendered identical contact sheets at 0, 0.25, 0.5 and 0.75 seconds. | Compare editable layers, high-DPI sizing, nonuniform beat times and toolbar placement. |
-| [Blood Issues](https://github.com/noisegm/blood-issues/blob/main/CONTRIBUTING.md) | [ovnfs 0.2.6](https://github.com/stencil-hq/ovnfs/tree/v0.2.6) | All 31 verbs in the ovnfs help appear in checkout. Both JSON flag positions return the four upstream keys. A Mac guest edited a copy and a mounted checkout. | Compare file metadata on a Linux mount and retry a mixed conflict. |
-| [Blood MicroVM](https://github.com/noisegm/blood-microvm/blob/main/CONTRIBUTING.md) | [Vibemon 0.4.1](https://github.com/stencil-hq/vibemon/tree/4023d599c5c5aee3f46a27f8991baed82e1307f6) | A Linux guest on QEMU 11.0.3 under TCG kept its process ID and random token across a local snapshot and restore. | On disposable guests only, try two compatible Linux hosts. Check the sandbox ID, guest process counter and disk together. |
+| [ompulse](https://github.com/noisegm/ompulse/blob/main/CONTRIBUTING.md) | [oh-my-pi 19.9.1](https://github.com/can1357/oh-my-pi/tree/v19.9.1) | All 79 RPC command names appear in the dispatcher. [Ten of eleven replies matched](#compare-omp-rpc-replies) in a fresh session. Initial context usage differed. | Compare prompt results after a cancelled retry. Compare prediction feedback and voice events with a local test provider. |
+| [Ternfusion](https://github.com/noisegm/Ternfusion/blob/main/CONTRIBUTING.md) | [Tern 1.0.7](https://github.com/stencil-hq/tern/tree/v1.0.7) | The hello window fixture loaded in the Luau host. Tern rendered the same pixels before and after converting a layered take with [the optional layer archive](https://github.com/noisegm/Ternfusion/blob/main/tools/term/README.md#exchange-recordings-with-tern). This checks recording exchange. | Compare native rendering, high-DPI sizing, nonuniform beat times and toolbar placement. |
+| [Blood Issues](https://github.com/noisegm/blood-issues/blob/main/CONTRIBUTING.md) | [ovnfs 0.2.6](https://github.com/stencil-hq/ovnfs/tree/v0.2.6) | All 31 verbs in the ovnfs help appear in checkout. The [comparison script](compare-checkout.py) checks complete plans, including their manifest locks, and explanations. A Mac guest edited a copy and a mounted checkout. | Compare file metadata on a Linux mount and retry a mixed conflict. |
+| [Blood MicroVM](https://github.com/noisegm/blood-microvm/blob/main/CONTRIBUTING.md) | [Vibemon 0.4.1](https://github.com/stencil-hq/vibemon/tree/4023d599c5c5aee3f46a27f8991baed82e1307f6) | A QEMU guest kept its counter through a local save and restore. [Two local Mac cluster members](https://github.com/noisegm/blood-microvm/blob/main/tools/microvm/migration.test.mjs) recovered a running guest after a failed restore, retried the move and transferred a paused guest back. | On disposable guests only, try two compatible Linux hosts. Check the sandbox ID, guest process counter and disk together. |
+
+## Compare OMP RPC replies
+
+Install OMP 19.9.1 and build ompulse. Put the executables on your PATH or set `OMP_BIN` and `OMPULSE_BIN` to their absolute paths. Run the [RPC comparison](compare-rpc.py) on Mac or Linux with Python 3.10 or newer.
+
+```sh
+python3 compare-rpc.py
+```
+
+The script gives each program a fresh home and a dummy key. It sends no prompts. It compares complete response objects and exits with status 1 if any differ. The two tools use the same model name. OMP uses its provider catalog and ompulse uses a custom loopback endpoint, so their context windows and compaction settings can differ.
+
+The first ten replies matched for an empty conversation, idle dictation and retry controls, invalid UTF-16 offsets and prediction feedback. This does not exercise a live retry or recording. On the eleventh request, OMP included the system prompt and built-in tools in its initial context usage. ompulse reported zero tokens. Please include the category counts when reporting a difference.
 
 ## Compare checkout with ovnfs
 
@@ -19,9 +31,9 @@ Install ovnfs 0.2.6 and build Blood Issues. Put both binaries on your PATH or se
 python3 compare-checkout.py
 ```
 
-The [comparison script](compare-checkout.py) uses a temporary Git repository, gives each tool a clean home and stops the temporary ovnfs daemon. It compares two manifest locks and six complete `explain` records. If the tools disagree, it prints the first mismatched result. Include that output and the two versions in a report.
+The [comparison script](compare-checkout.py) uses a temporary Git repository, gives each tool a clean home and stops the temporary ovnfs daemon. It compares four full `plan` replies and six complete `explain` records. If the tools disagree, it prints the first mismatched result. Include that output and the two versions in a report.
 
-The full `plan --json` responses still differ. For example, ovnfs groups files under `source` and returns a list of repositories. The port has top-level file counts and a single upstream. Secrets and Python environments have stricter local protections in the port.
+Try additional cases with nested worktrees, symlinks or custom cache rules. Set `CHECKOUTS_JSON=native` only when a client needs the previous Blood output. Secrets and Python environments have stricter local protections in the port.
 
 ## Test a checkout inside a guest
 
@@ -42,8 +54,8 @@ Look for two passes. The second case requests `--lazy` and checks the mount tabl
 
 - Blood Issues defaults to atomic apply. Compare `checkout apply NAME --merge` against the ovnfs default. Keep source repositories and state directories separate. The version string identifies the port and the Go version is empty. Use plain `checkout version` to see the compiler.
 - Ternfusion exposes plugin actions as commands. Registering a style does not prove a visible match. A pair of cropped screenshots helps.
-- The optional MicroVM external backend runs Vibemon itself. Label results from it separately. Native remote filesystem support and cross-host migration remain open. Mac moves cold-boot. **Back up disposable guests before testing cluster moves.** A failed restore after ownership changes can lose the source copy.
-- ompulse preview images show a video frame or audio waveform. Native media attachments and transcript support are separate tests.
+- The optional MicroVM external backend runs Vibemon itself. Label results from it separately. Native remote filesystem support and cross-host migration remain open. Mac moves cold-boot. **Back up disposable guests before testing cluster moves.** The receiver now waits for a running guest to answer before taking ownership. A two-host Linux restore still needs validation.
+- ompulse uses FFmpeg to show a six-frame grid, selected video frame or audio waveform. Test frame labels, timestamps and ranges. Native media attachments and transcripts remain open.
 
 ## Share a result
 

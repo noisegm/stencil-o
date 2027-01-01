@@ -37,13 +37,12 @@ def compare(root):
             text=True,
         )
 
-    def check(*args, field=None):
+    def check(*args):
         def result(binary):
-            data = json.loads(run(binary, "--json", *args))
-            return data[field] if field else data
+            return json.loads(run(binary, "--json", *args))
 
         reference, actual = result(upstream), result(port)
-        label = " ".join(args) + (f" ({field})" if field else "")
+        label = " ".join(args)
         if reference != actual:
             raise SystemExit(f"{label}\novnfs   {reference!r}\ncheckout {actual!r}")
         print("PASS", label)
@@ -59,14 +58,19 @@ def compare(root):
         version = json.loads(run(upstream, "--json", "version"))["version"]
         if version.lstrip("v") != "0.2.6":
             raise SystemExit(f"Expected ovnfs 0.2.6, found {version}.")
-        check("plan", ".", field="lock")
+        check("plan", ".")
         for path in ("note", "missing", "out/test", "out/gone"):
             check("explain", ".", path)
         check("explain", ".", "note", "--rule", "local note")
         (project / ".o2").mkdir()
         (project / ".o2/ovnfs.yml").write_text("rules: |\n  local note\n")
-        check("plan", ".", field="lock")
+        check("plan", ".")
         check("explain", ".", "note")
+        (project / "note").write_text("local edit\n")
+        (project / "src").mkdir()
+        (project / "src/file").write_text("untracked\n")
+        check("plan", "./src")
+        check("plan", ".", "--rule", "hidden src/")
     finally:
         # ovnfs starts a daemon on demand in its disposable home.
         run(upstream, "stop")
