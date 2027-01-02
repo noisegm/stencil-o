@@ -15,3 +15,5 @@ For documentation, describe the steps or links you checked. Mark untested rows e
 ## What still needs a second look?
 
 Mention skipped checks, platform limits, or a specific question for reviewers. Remove private logs and credentials before posting.
+
+- [ ] I may share this change, and it can be published under AGPL-3.0-or-later.
