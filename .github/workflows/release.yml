@@ -56,17 +56,17 @@ jobs:
           blood=$(find "$RUNNER_TEMP/blood" -name blood -type f -perm -u+x | head -n 1)
           "$blood" --version
           echo "BLOOD_30=$blood" >>"$GITHUB_ENV"
-      - name: Get Clang 18
-        # Blood needs 16 or later; this old Ubuntu has 15. The packages are LLVM's own.
+      - name: Get Clang 20
+        # Blood needs 16 or later, and the Linux window 19; this old Ubuntu has 15. The packages are LLVM's own.
         if: runner.os == 'Linux'
         run: |
           curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/keyrings/llvm.asc >/dev/null
-          echo 'deb [signed-by=/etc/apt/keyrings/llvm.asc] https://apt.llvm.org/jammy/ llvm-toolchain-jammy-18 main' |
+          echo 'deb [signed-by=/etc/apt/keyrings/llvm.asc] https://apt.llvm.org/jammy/ llvm-toolchain-jammy-20 main' |
             sudo tee /etc/apt/sources.list.d/llvm.list >/dev/null
           sudo apt-get update -q
-          sudo apt-get install -qy clang-18 lld-18 libsqlite3-dev
-          echo /usr/lib/llvm-18/bin >>"$GITHUB_PATH"
-          echo BLOOD_CC=/usr/lib/llvm-18/bin/clang >>"$GITHUB_ENV"
+          sudo apt-get install -qy clang-20 lld-20 libsqlite3-dev
+          echo /usr/lib/llvm-20/bin >>"$GITHUB_PATH"
+          echo BLOOD_CC=/usr/lib/llvm-20/bin/clang >>"$GITHUB_ENV"
       - name: Get what Blood MicroVM needs
         if: matrix.tool == 'blood-microvm' && runner.os == 'macOS'
         run: rustup target add aarch64-unknown-linux-musl

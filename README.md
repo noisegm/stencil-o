@@ -44,7 +44,7 @@ Each archive names the commit it was built from in `SOURCE.txt`.
 
 ## Build from source
 
-Install [Blood](https://github.com/anomalyco/blood/releases) 0.0.30 for all four projects. On Linux, Blood also needs Clang 16 or later; use Clang 18 on ARM64. For a processor without AVX2, set `BLOOD_CPU=generic`. Ternfusion also uses the 0.0.23 source tree as the base for its terminal patches. Each project's README lists what else it needs. For a Ternfusion that opens a window on Linux, see what [scripts/ternfusion-libraries.sh](scripts/ternfusion-libraries.sh) installs.
+Install [Blood](https://github.com/anomalyco/blood/releases) 0.0.30 for all four projects. On Linux, Blood also needs Clang 16 or later; use Clang 18 on ARM64, and Clang 19 for Ternfusion. For a processor without AVX2, set `BLOOD_CPU=generic`. Ternfusion also uses the 0.0.23 source tree as the base for its terminal patches. Each project's README lists what else it needs. For a Ternfusion that opens a window on Linux, see what [scripts/ternfusion-libraries.sh](scripts/ternfusion-libraries.sh) installs.
 
 Build Blood Issues first. Build ompulse beside it to give the agent the `checkout` command.
 
