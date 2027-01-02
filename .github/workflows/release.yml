@@ -1,0 +1,185 @@
+name: Release
+
+# Builds the programs that install.sh downloads. A pull request that changes the
+# build makes them and installs them on clean machines. Pushing a tag v* does the
+# same and then publishes them. Standard runners are free for public repositories.
+on:
+  pull_request:
+    paths: [install.sh, versions.txt, scripts/**, tests/**, .github/workflows/release.yml]
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  BLOOD: https://github.com/anomalyco/blood/releases/download/v0.0.30/blood-0.0.30
+
+jobs:
+  build:
+    name: ${{ matrix.tool }} ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [blood-issues, ompulse, blood-microvm, ternfusion]
+        platform: [macos-arm64, linux-x86_64, linux-arm64]
+        # Linux programs are built on an old release, so that they start on newer ones.
+        include:
+          - platform: macos-arm64
+            runner: macos-15
+            sha256: 302e8fa1c7cdf15822870f8c4577eb7fd1f4796f06beedba6f545f2ac55007ed
+          - platform: linux-x86_64
+            runner: ubuntu-22.04
+            sha256: 634709a5df3dcea0b6922ad6d48c426cfe92987f1457c4a13e678ab4915cf1ab
+          - platform: linux-arm64
+            runner: ubuntu-22.04-arm
+            sha256: db755c912a1de54152ba1cb7bebcc0cf7266356416df4f29e650df3bae96a387
+        exclude:
+          - tool: blood-microvm
+            platform: linux-arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get Blood 0.0.30
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/blood.tar.gz" "$BLOOD-${{ matrix.platform }}.tar.gz"
+          echo "${{ matrix.sha256 }}  $RUNNER_TEMP/blood.tar.gz" | shasum -a 256 -c -
+          mkdir "$RUNNER_TEMP/blood"
+          tar -xzf "$RUNNER_TEMP/blood.tar.gz" -C "$RUNNER_TEMP/blood"
+          blood=$(find "$RUNNER_TEMP/blood" -name blood -type f -perm -u+x | head -n 1)
+          "$blood" --version
+          echo "BLOOD_30=$blood" >>"$GITHUB_ENV"
+      - name: Get Clang 20
+        # Blood needs 16 or later, and the Linux window 19; this old Ubuntu has 15. The packages are LLVM's own.
+        if: runner.os == 'Linux'
+        run: |
+          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/keyrings/llvm.asc >/dev/null
+          echo 'deb [signed-by=/etc/apt/keyrings/llvm.asc] https://apt.llvm.org/jammy/ llvm-toolchain-jammy-20 main' |
+            sudo tee /etc/apt/sources.list.d/llvm.list >/dev/null
+          sudo apt-get update -q
+          sudo apt-get install -qy clang-20 lld-20 libsqlite3-dev
+          echo /usr/lib/llvm-20/bin >>"$GITHUB_PATH"
+          echo BLOOD_CC=/usr/lib/llvm-20/bin/clang >>"$GITHUB_ENV"
+      - name: Use Xcode 26
+        # Blood MicroVM needs the macOS 26 SDK; this runner's default is Xcode 16. The install job starts the result on macOS 15.
+        if: runner.os == 'macOS'
+        run: sudo xcode-select -s /Applications/Xcode_26.3.app
+      - name: Get what Blood MicroVM needs
+        if: matrix.tool == 'blood-microvm' && runner.os == 'macOS'
+        run: rustup target add aarch64-unknown-linux-musl
+      - name: Get what Ternfusion needs
+        if: matrix.tool == 'ternfusion'
+        run: |
+          scripts/ternfusion-libraries.sh "$RUNNER_TEMP/luau"
+          echo "LUAU=$RUNNER_TEMP/luau" >>"$GITHUB_ENV"
+      - run: scripts/build-tool.sh ${{ matrix.tool }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.tool }}-${{ matrix.platform }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  install:
+    name: install on ${{ matrix.runner }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-26, ubuntu-22.04, ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: tests/install.test.sh
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Get what a Linux desktop has
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy libwayland-client0 libfreetype6 libharfbuzz0b libfontconfig1 \
+            libxkbcommon0 libxcb1 libvulkan1 mesa-vulkan-drivers fonts-dejavu-core xvfb x11-utils
+      - name: Install the real programs and start each one
+        run: |
+          (cd dist && shasum -a 256 *.tar.gz >SHA256SUMS)
+          export STENCIL_DOWNLOADS="file://$PWD/dist" PATH="$HOME/.local/bin:$PATH"
+          cd "$RUNNER_TEMP"
+          sh <"$GITHUB_WORKSPACE/install.sh"
+          for command in "$HOME"/.local/bin/*; do
+            if [ -L "$command" ]; then echo "== ${command##*/}"; "${command##*/}" --help | head -n 3; fi
+          done
+          git init -q demo && cd demo
+          echo one >file && git add file
+          git -c user.name=test -c user.email=test@example.invalid commit -qm one
+          copy=$(checkout new . --copy --name demo)
+          echo two >"$copy/file"
+          checkout diff demo --patch | grep '^+two'
+      - name: Draw the terminal and open its window
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            bterm="$HOME/Applications/Blood Terminal.app/Contents/MacOS/bterm"
+            codesign --verify --deep --strict "$HOME/Applications/Blood Terminal.app"
+          else
+            bterm=$HOME/.local/bin/bterm
+          fi
+          cd "$RUNNER_TEMP"
+          "$bterm" --demo --screenshot screen.png
+          if [ "$RUNNER_OS" = Linux ]; then
+            export XDG_RUNTIME_DIR=$RUNNER_TEMP/run
+            mkdir -m 700 "$XDG_RUNTIME_DIR"
+            xvfb-run -a sh -c '
+              "$0" >bterm.log 2>&1 & program=$!
+              for _ in $(seq 30); do
+                if xwininfo -root -tree | grep -i "terminal\|bterm"; then kill $program; exit 0; fi
+                sleep 1
+              done
+              xwininfo -root -tree; cat bterm.log; exit 1' "$bterm"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screen-${{ matrix.runner }}
+          path: ${{ runner.temp }}/screen.png
+          retention-days: 7
+      - name: Uninstall
+        run: |
+          sh install.sh --uninstall
+          test ! -e "$HOME/.local/share/stencil-o"
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: install
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist && sha256sum *.tar.gz >SHA256SUMS)
+          {
+            echo 'Install or update: `curl -fsSL https://raw.githubusercontent.com/noisegm/stencil-o/main/install.sh | sh`'
+            echo
+            echo 'Built from:'
+            awk '!/^#/ { print "- https://github.com/noisegm/" $1 "/tree/" $2 }' versions.txt
+          } >notes.md
+          gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/SHA256SUMS --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md

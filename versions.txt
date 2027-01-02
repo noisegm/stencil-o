@@ -1,0 +1,5 @@
+# The commit of each tool that goes into the next release. scripts/build-tool.sh reads this.
+blood-issues edfd43a91f89d2b72a06c04744eaa7acd2588fca
+ompulse 50a7f315e35071adfc1e7a612d056600b4ae30df
+blood-microvm c230c1776efcd7bfca5abbed83faa4556bf664be
+ternfusion f21813203b3509005e15469cf43b38400cc4e01f
