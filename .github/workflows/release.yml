@@ -67,6 +67,10 @@ jobs:
           sudo apt-get install -qy clang-20 lld-20 libsqlite3-dev
           echo /usr/lib/llvm-20/bin >>"$GITHUB_PATH"
           echo BLOOD_CC=/usr/lib/llvm-20/bin/clang >>"$GITHUB_ENV"
+      - name: Use Xcode 26
+        # Blood MicroVM needs the macOS 26 SDK; this runner's default is Xcode 16. The install job starts the result on macOS 15.
+        if: runner.os == 'macOS'
+        run: sudo xcode-select -s /Applications/Xcode_26.3.app
       - name: Get what Blood MicroVM needs
         if: matrix.tool == 'blood-microvm' && runner.os == 'macOS'
         run: rustup target add aarch64-unknown-linux-musl
