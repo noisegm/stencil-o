@@ -29,6 +29,11 @@ git -C "$source" checkout -q --detach "$commit"
 if [[ $tool == ternfusion ]]; then
   # The terminal is a set of changes to the one in Blood 0.0.23.
   fetch "$source/.deps/blood" anomalyco/blood v0.0.30 v0.0.23
+  # LUAU is the folder that ternfusion-libraries.sh filled.
+  if [[ $platform == macos-* && -n ${LUAU:-} ]]; then
+    export BLOOD_LIVE_BIN=$LUAU/live
+    bash "$source/tools/term/native/live/build.sh" "$LUAU/luau" "$LUAU/luau-build" "$BLOOD_LIVE_BIN"
+  fi
 fi
 bash "$source/build.sh"
 
@@ -37,11 +42,17 @@ case $tool-$platform in
   ompulse-*) cp "$source"/out/{ompulse,code-index,README.md} "$pack/" ;;
   blood-microvm-*) cp "$source/out/microvm" "$pack/" ;;
   ternfusion-macos-*) cp -R "$source/tools/term/build/Blood Terminal.app" "$pack/" ;;
-  ternfusion-*) cp -R "$source/tools/term/build/app/." "$pack/" ;;
+  ternfusion-*)
+    cp -R "$source/tools/term/build/app/." "$pack/"
+    # No distribution has wgpu-native, so it goes beside the terminal.
+    cp /usr/local/lib/libwgpu_native.so "$pack/"
+    # shellcheck disable=SC2016 # the system's loader expands $ORIGIN
+    patchelf --set-rpath '$ORIGIN' "$pack/bterm" ;;
 esac
 for terms in LICENSE NOTICE licenses; do
   if [[ -e $source/$terms ]]; then cp -R "$source/$terms" "$pack/"; fi
 done
+if [[ -e $pack/libwgpu_native.so ]]; then cp licenses/wgpu-native.txt "$pack/licenses/"; fi
 echo "Built from https://github.com/noisegm/$tool/tree/$commit" >"$pack/SOURCE.txt"
 # COPYFILE_DISABLE keeps the Mac's tar from adding its ._ files.
 COPYFILE_DISABLE=1 tar -czf "dist/$tool-$platform.tar.gz" -C build/pack "$tool"

@@ -73,6 +73,10 @@ tar -czf "$temp/release/ompulse-$platform.tar.gz" -C "$temp/pack" ompulse; sums
 fails ompulse
 said 'libexample.so: cannot open'; said 'code-index does not start on this computer'
 is "$bin/ompulse" 'ompulse 2'; is "$bin/code-index" 'code-index 2'
+printf '#!/bin/sh\nkill -ILL $$\n' >"$temp/pack/ompulse/code-index"
+tar -czf "$temp/release/ompulse-$platform.tar.gz" -C "$temp/pack" ompulse; sums
+fails ompulse
+said 'needs a newer processor'; is "$bin/ompulse" 'ompulse 2'
 ok 'a program that cannot start does not replace one that can'
 
 rm "$temp/release/blood-issues-$platform.tar.gz"

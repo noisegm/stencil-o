@@ -70,6 +70,11 @@ jobs:
       - name: Get what Blood MicroVM needs
         if: matrix.tool == 'blood-microvm' && runner.os == 'macOS'
         run: rustup target add aarch64-unknown-linux-musl
+      - name: Get what Ternfusion needs
+        if: matrix.tool == 'ternfusion'
+        run: |
+          scripts/ternfusion-libraries.sh "$RUNNER_TEMP/luau"
+          echo "LUAU=$RUNNER_TEMP/luau" >>"$GITHUB_ENV"
       - run: scripts/build-tool.sh ${{ matrix.tool }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -97,6 +102,12 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      - name: Get what a Linux desktop has
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy libwayland-client0 libfreetype6 libharfbuzz0b libfontconfig1 \
+            libxkbcommon0 libxcb1 libvulkan1 mesa-vulkan-drivers fonts-dejavu-core xvfb x11-utils
       - name: Install the real programs and start each one
         run: |
           (cd dist && shasum -a 256 *.tar.gz >SHA256SUMS)
@@ -112,7 +123,36 @@ jobs:
           copy=$(checkout new . --copy --name demo)
           echo two >"$copy/file"
           checkout diff demo --patch | grep '^+two'
-          cd .. && sh "$GITHUB_WORKSPACE/install.sh" --uninstall
+      - name: Draw the terminal and open its window
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            bterm="$HOME/Applications/Blood Terminal.app/Contents/MacOS/bterm"
+            codesign --verify --deep --strict "$HOME/Applications/Blood Terminal.app"
+          else
+            bterm=$HOME/.local/bin/bterm
+          fi
+          cd "$RUNNER_TEMP"
+          "$bterm" --demo --screenshot screen.png
+          if [ "$RUNNER_OS" = Linux ]; then
+            export XDG_RUNTIME_DIR=$RUNNER_TEMP/run
+            mkdir -m 700 "$XDG_RUNTIME_DIR"
+            xvfb-run -a sh -c '
+              "$0" >bterm.log 2>&1 & program=$!
+              for _ in $(seq 30); do
+                if xwininfo -root -tree | grep -i "terminal\|bterm"; then kill $program; exit 0; fi
+                sleep 1
+              done
+              xwininfo -root -tree; cat bterm.log; exit 1' "$bterm"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screen-${{ matrix.runner }}
+          path: ${{ runner.temp }}/screen.png
+          retention-days: 7
+      - name: Uninstall
+        run: |
+          sh install.sh --uninstall
+          test ! -e "$HOME/.local/share/stencil-o"
 
   publish:
     if: github.ref_type == 'tag'
@@ -138,4 +178,4 @@ jobs:
             echo 'Built from:'
             awk '!/^#/ { print "- https://github.com/noisegm/" $1 "/tree/" $2 }' versions.txt
           } >notes.md
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+          gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/SHA256SUMS --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md

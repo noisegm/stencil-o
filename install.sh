@@ -62,8 +62,12 @@ ours() {
 
 # Runs a new program once, so that one that cannot start never replaces one that can.
 try() {
-  "$1" --help >"$work/try" 2>&1 && return
+  code=0
+  "$1" --help >"$work/try" 2>&1 || code=$?
+  if [ "$code" -eq 0 ]; then return; fi
   tail -n 5 "$work/try" >&2
+  # 132: stopped by the signal for an instruction that the processor does not know.
+  if [ "$code" -eq 132 ]; then die "${1##*/} needs a newer processor than this one. See the README for building it from source."; fi
   missing=
   if command -v ldd >/dev/null; then missing=$(ldd "$1" 2>/dev/null | awk '/not found/ { print $1 }' | tr '\n' ' '); fi
   die "${1##*/} does not start on this computer.${missing:+ Install these libraries first: $missing}"

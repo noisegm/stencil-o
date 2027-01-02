@@ -17,7 +17,7 @@ People and coding agents are welcome here. Help another contributor get from a f
 
 ## Install
 
-Works on Apple Silicon Macs with macOS 15 or later, and on Linux for x86-64 and ARM64. No compiler and no `sudo` needed. Blood MicroVM is not available for Linux on ARM64.
+Works on Apple Silicon Macs with macOS 15 or later, and on Linux with glibc 2.34 or later (such as Ubuntu 22.04 or Debian 12) for x86-64 and ARM64. An x86-64 processor needs AVX2, which most have since about 2013. An ARM64 processor needs the atomic instructions of ARMv8.1, which a Raspberry Pi 4 lacks. No compiler and no `sudo` needed. Blood MicroVM is not available for Linux on ARM64.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/noisegm/stencil-o/main/install.sh | sh
@@ -36,15 +36,15 @@ The [script](install.sh) downloads the latest [release](https://github.com/noise
 Some things come from your system:
 
 - **Blood Issues** needs Git 2.50 or later.
-- **ompulse** needs your own model provider. Start it in a project folder with `ompulse chat`.
+- **ompulse** needs your own model provider. Start it in a project folder with `ompulse chat`. On Linux, sandboxed runs need bubblewrap.
 - **Blood MicroVM** needs a Linux kernel for its guests. On a Mac, `microvm kernel` fetches one. On Linux, bring your own kernel, QEMU and KVM.
-- **Ternfusion** on the Mac is not notarized by Apple. On Linux it needs a desktop with Wayland or X11.
+- **Ternfusion** on the Mac is not notarized by Apple. On Linux it needs a desktop with Wayland or X11 and a Vulkan driver. On Ubuntu and Debian: `sudo apt install libwayland-client0 libfreetype6 libharfbuzz0b libfontconfig1 libxkbcommon0 libxcb1 libvulkan1 mesa-vulkan-drivers`.
 
 Each archive names the commit it was built from in `SOURCE.txt`.
 
 ## Build from source
 
-Install [Blood](https://github.com/anomalyco/blood/releases) 0.0.30 for all four projects. On Linux, Blood also needs Clang 16 or later; use Clang 18 on ARM64. Ternfusion also uses the 0.0.23 source tree as the base for its terminal patches. Each project's README lists what else it needs.
+Install [Blood](https://github.com/anomalyco/blood/releases) 0.0.30 for all four projects. On Linux, Blood also needs Clang 16 or later; use Clang 18 on ARM64. For a processor without AVX2, set `BLOOD_CPU=generic`. Ternfusion also uses the 0.0.23 source tree as the base for its terminal patches. Each project's README lists what else it needs. For a Ternfusion that opens a window on Linux, see what [scripts/ternfusion-libraries.sh](scripts/ternfusion-libraries.sh) installs.
 
 Build Blood Issues first. Build ompulse beside it to give the agent the `checkout` command.
 
