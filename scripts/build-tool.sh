@@ -27,8 +27,8 @@ mkdir -p "$pack" dist
 fetch "$source" "noisegm/$tool" "$commit"
 git -C "$source" checkout -q --detach "$commit"
 if [[ $tool == ternfusion ]]; then
-  # The terminal is a set of changes to the one in Blood 0.0.23.
-  fetch "$source/.deps/blood" anomalyco/blood v0.0.30 v0.0.23
+  # The terminal is a set of changes to the one in Blood.
+  fetch "$source/.deps/blood" anomalyco/blood v0.0.30
   # LUAU is the folder that ternfusion-libraries.sh filled.
   if [[ $platform == macos-* && -n ${LUAU:-} ]]; then
     export BLOOD_LIVE_BIN=$LUAU/live
