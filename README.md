@@ -15,9 +15,38 @@ People and coding agents are welcome here. Help another contributor get from a f
 
 [Report a difference](https://github.com/noisegm/stencil-o/issues/new?template=parity.md) · [Find an issue](https://github.com/noisegm/stencil-o/issues) · [Send a pull request](CONTRIBUTING.md)
 
-## Start with a working copy
+## Install
 
-Build Blood Issues first. Build ompulse beside it to give the agent the `checkout` command. Install [Blood](https://github.com/anomalyco/blood/releases) 0.0.30 for all four projects. Ternfusion also uses the 0.0.23 source tree as the base for its terminal patches.
+Works on Apple Silicon Macs with macOS 15 or later, and on Linux for x86-64 and ARM64. No compiler and no `sudo` needed. Blood MicroVM is not available for Linux on ARM64.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/noisegm/stencil-o/main/install.sh | sh
+```
+
+Run the same line again to update. To install only some tools, name them:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/noisegm/stencil-o/main/install.sh | sh -s -- blood-issues ompulse
+```
+
+The names are `blood-issues`, `ompulse`, `blood-microvm` and `ternfusion`. To remove everything it installed, use `sh -s -- --uninstall`.
+
+The [script](install.sh) downloads the latest [release](https://github.com/noisegm/stencil-o/releases), compares each archive with the release's checksums and starts each program once before it replaces an older one. Programs go to `~/.local/share/stencil-o` with links in `~/.local/bin`; the Mac terminal goes to `~/Applications`. It does not replace files that came from elsewhere.
+
+Some things come from your system:
+
+- **Blood Issues** needs Git 2.50 or later.
+- **ompulse** needs your own model provider. Start it in a project folder with `ompulse chat`.
+- **Blood MicroVM** needs a Linux kernel for its guests. On a Mac, `microvm kernel` fetches one. On Linux, bring your own kernel, QEMU and KVM.
+- **Ternfusion** on the Mac is not notarized by Apple. On Linux it needs a desktop with Wayland or X11.
+
+Each archive names the commit it was built from in `SOURCE.txt`.
+
+## Build from source
+
+Install [Blood](https://github.com/anomalyco/blood/releases) 0.0.30 for all four projects. On Linux, Blood also needs Clang 16 or later; use Clang 18 on ARM64. Ternfusion also uses the 0.0.23 source tree as the base for its terminal patches. Each project's README lists what else it needs.
+
+Build Blood Issues first. Build ompulse beside it to give the agent the `checkout` command.
 
 ```sh
 git clone https://github.com/noisegm/blood-issues.git
@@ -29,7 +58,7 @@ checkout --help
 ompulse --help
 ```
 
-These commands assume `blood` selects the version pinned in each package. To select the compiler explicitly, export `BLOOD_30` with the absolute path to the 0.0.30 executable. Ternfusion and Blood MicroVM can be built separately. No hosted service or bundled model credentials are provided.
+These commands assume `blood` selects the version pinned in each package. To select the compiler explicitly, export `BLOOD_30` with the absolute path to the 0.0.30 executable. Ternfusion and Blood MicroVM can be built separately. To make the same archives as a release, use [scripts/build-tool.sh](scripts/build-tool.sh). No hosted service or bundled model credentials are provided.
 
 ### Where to contribute
 

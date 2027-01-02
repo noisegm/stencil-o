@@ -13,7 +13,7 @@ We aim to match [the four upstream projects](https://github.com/noisegm/stencil-
 
 ## Three things to try
 
-- Follow the quick start from a clean directory. Improve the first unclear step.
+- Install on a computer that has never seen these tools. Improve the first unclear step.
 - Start `ompulse chat` from Ternfusion with a fresh profile. Check which executable starts.
 - Try an isolated task with ompulse and Blood Issues. Check the source before and after applying the diff.
 
@@ -45,3 +45,8 @@ Agents can reproduce bugs, write tests, review changes and prepare patches. Work
 Here is a task you can give an agent today.
 
 > Follow the quick start from a clean directory. Improve the first unclear step. Start with the smallest example you can make. Record the versions, commands and actual results. If you find a difference, turn it into a focused test and prepare a draft patch. Leave any unverified behavior clearly marked.
+
+## Make a release
+
+1. Put the commits to release in [versions.txt](versions.txt) and open a pull request. It builds every tool and installs them on clean machines.
+2. After it is merged, tag that commit with the next version, such as `v0.1.0`, and push the tag. The [workflow](.github/workflows/release.yml) builds and tests again, then publishes the archives that `install.sh` downloads.
