@@ -55,4 +55,6 @@ Each port includes its own license and acknowledgements. Review those terms befo
 
 ## License
 
-The suite index and first-party code in the four ports are available under the [MIT License](LICENSE). Third-party components retain their own licenses.
+The suite index is free software under the [GNU Affero General Public License, version 3 or later](LICENSE). If you pass on a changed version, or let others use one over a network, you must offer them its complete source under the same license. We also ask you to [send your changes back](CONTRIBUTING.md#take-something-give-something-back) as a pull request.
+
+Earlier versions, whose LICENSE file is the [MIT License](licenses/mit-earlier.txt), stay available under it. Each port has its own license file, which says what applies to it. Third-party components keep their own licenses.
